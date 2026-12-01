@@ -4,7 +4,7 @@ import framebuf
 from machine import Pin, SPI
 import config
 
-
+# chuyển màu chuẩn 24 bit sang 16 bit
 def color565(r, g, b):
     c = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)
     return ((c & 0xFF) << 8) | (c >> 8)
@@ -22,15 +22,17 @@ class TFTDisplay:
     GREEN = color565(22, 163, 74)
     BLUE = color565(37, 99, 235)
 
+    # hàm khởi tạo 
     def __init__(self):
+        # kích thước và độ lệch viền 
         self.width = config.TFT_WIDTH
         self.height = config.TFT_HEIGHT
         self.x_off = config.TFT_X_OFFSET
         self.y_off = config.TFT_Y_OFFSET
 
-        self.cs = Pin(config.TFT_CS, Pin.OUT, value=1)
-        self.dc = Pin(config.TFT_DC, Pin.OUT, value=0)
-        self.rst = Pin(config.TFT_RST, Pin.OUT, value=1)
+        self.cs = Pin(config.TFT_CS, Pin.OUT, value=1)   # Kích hoạt chân Chip Select ở trạng thái ngắt chọn 
+        self.dc = Pin(config.TFT_DC, Pin.OUT, value=0)   # Đặt chân Data / command ở trạng thái 0-Command
+        self.rst = Pin(config.TFT_RST, Pin.OUT, value=1) # Đặt chân reset 1 (0 là xoá trăng thanh ghi)
 
         self.spi = SPI(
             2,
@@ -51,18 +53,21 @@ class TFTDisplay:
         self._init_panel()
         self.update(conveyor_running=False, arm_text="KHOI DONG...", active_color=None, counts={"R": 0, "G": 0, "B": 0})
 
+    # kéo DC=0 để báo cho chip st7735s biết byte gửi qua SPi là mã lệnh
     def _write_cmd(self, cmd):
         self.cs.value(0)
         self.dc.value(0)
         self.spi.write(bytes([cmd]))
         self.cs.value(1)
 
+    # Kéo DC=1 để gửi tham số hoặc nhận dữ liệu điểm ảnh
     def _write_data(self, data):
         self.cs.value(0)
         self.dc.value(1)
         self.spi.write(data)
         self.cs.value(1)
 
+    # Chuỗi khởi tạo theo datasheet st7735s
     def _init_panel(self):
         # Reset cứng màn hình
         self.rst.value(1)
@@ -92,19 +97,23 @@ class TFTDisplay:
         self._write_cmd(0x29)  # DISPON
         time.sleep_ms(20)
 
+
+    # Xuất khung hình, gửi lệnh kèm toạ độ khung vẽ 
     def show(self):
         x0 = self.x_off
         x1 = self.x_off + self.width - 1
         y0 = self.y_off
         y1 = self.y_off + self.height - 1
 
-        self._write_cmd(0x2A)  # CASET
+        self._write_cmd(0x2A)  # CASET                 
         self._write_data(struct.pack(">HH", x0, x1))
         self._write_cmd(0x2B)  # RASET
         self._write_data(struct.pack(">HH", y0, y1))
         self._write_cmd(0x2C)  # RAMWR
         self._write_data(self.buf)
 
+
+    # Hàm chỉnh scale chữ
     def _draw_scaled_text(self, text, x, y, color, scale=2):
         for idx, ch in enumerate(text):
             self._char_fb.fill(0)
@@ -115,6 +124,7 @@ class TFTDisplay:
                     if self._char_fb.pixel(px, py):
                         self.fb.fill_rect(cx + px * scale, y + py * scale, scale, scale, color)
 
+    # Hàm dựng giao diện màn hình 
     def update(self, conveyor_running, arm_text, active_color, counts):
         self.fb.fill(self.BLACK)
 
