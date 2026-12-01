@@ -8,11 +8,11 @@ PIN_BTN_START_STOP = 32       # Nút Start / Stop (nối D32 với GND)
 PIN_BTN_RESET = 14            # Nút Reset bộ đếm (nối D14 với GND)
 BTN_DEBOUNCE_MS = 200         # Thời gian chống dội nút nhấn (ms)
 
-VOLTAGE_MIN = 1.25
-VOLTAGE_MAX = 2.70
+VOLTAGE_MIN = 1.25            # Ngưỡng điện áp dưới
+VOLTAGE_MAX = 2.70            # Ngưỡng điện áp trên
 SENSOR_SAMPLES = 10
 
-CONVEYOR_SPEED = 175          # Thang 0 - 255
+CONVEYOR_SPEED = 175          # Tốc độ băng truyền trên thang 0 - 255
 CONVEYOR_PWM_FREQ = 1000      # Hz
 BRAKE_DURATION_MS = 100       # Thời gian phanh hãm động cơ (ms)
 STOP_DELAY_MS = 35            # Thời gian lọc nhiễu phát hiện vật (ms)
@@ -27,16 +27,17 @@ PCA_ADDR = 0x40
 PCA_OSC_FREQ = 29000000
 PWM_FREQ = 50.0
 
-SERVO_PINS = (0, 2, 4, 6, 8, 10)
-SERVO_MIN_US = (560, 600, 550, 550, 500, 450)
-SERVO_MAX_US = (2460, 2400, 2450, 2450, 2300, 2350)
+SERVO_PINS = (0, 2, 4, 6, 8, 10)                            # Các kệnh pca9685 tương ứng cho 6 servo
+SERVO_MIN_US = (560, 600, 550, 550, 500, 450)               # Độ rộng xung ( chặn dưới )
+SERVO_MAX_US = (2460, 2400, 2450, 2450, 2300, 2350)         # Độ rộng xung ( chặn trên )
 
-GRIP_OPEN_ANGLE = 90.0
-GRIP_CLOSE_ANGLE = 0.0
+GRIP_OPEN_ANGLE = 90.0                                      # Góc mở servo grip
+GRIP_CLOSE_ANGLE = 0.0                                      # Góc đóng servo grip
 
-POS_HOME = (90.0, 88.0, 170.0, 90.0, 20.0)
-POS_PICK = (90.0, 75.0, 175.0, 90.0, 10.0)
+POS_HOME = (90.0, 88.0, 170.0, 90.0, 20.0)                  # Toạ độ vị trí home
+POS_PICK = (90.0, 75.0, 175.0, 90.0, 10.0)                  # Toạ độ vị trí gắp vật
 
+# Đường đi của cánh tay khi gắp các loại vật khác nhau
 WAYPOINTS_RED = (
     (90.0,  75.0, 175.0, 90.0, 10.0),
     (75.0,  96.0, 178.0, 90.0, 20.0),
@@ -65,8 +66,8 @@ WAYPOINTS_GREEN = (
 )
 
 UPDATE_INTERVAL_MS = 10
-ARM_STEP_DEG = 0.8
-GRIP_STEP_DEG = 2.0
+ARM_STEP_DEG = 0.8                # Bước chia của các servo cánh tay
+GRIP_STEP_DEG = 2.0               # Bước chia của servo grip
 
 # ================= CẤU HÌNH MÀN HÌNH TFT ST7735S =================
 TFT_SCK = 18
