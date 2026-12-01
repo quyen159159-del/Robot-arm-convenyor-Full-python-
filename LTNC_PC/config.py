@@ -19,7 +19,7 @@ class Color:
     RED = "RED"
     UNKNOWN = "UNKNOWN"
 
-
+# Mã màu chuẩn của R, G, B
 DRAW_COLORS = {
     Color.RED: (0, 0, 255),
     Color.GREEN: (0, 255, 0),
