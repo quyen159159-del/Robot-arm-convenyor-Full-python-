@@ -6,6 +6,7 @@ from config import Color
 
 
 class ESPSerialClient:
+    # lấy kết quả nhận diện màu 
     def __init__(self, get_color_cb):
         self.get_color_cb = get_color_cb
         self.ser = None
@@ -15,12 +16,14 @@ class ESPSerialClient:
         self.arm_status = "CHO O HOME"
         self.thread = None
 
+        # Đếm số lượng vật mỗi màu
         self.counts = {
             Color.RED: 0,
             Color.GREEN: 0,
             Color.BLUE: 0,
         }
-        self.pending_color = None
+        
+        self.pending_color = None # xác nhận + sản phẩm chỉ khi robot đã thực hiện lệnh thả vật
 
     def start(self):
         self.running = True
