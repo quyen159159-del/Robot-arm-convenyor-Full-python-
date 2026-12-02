@@ -12,16 +12,19 @@ class PCA9685:
         self.us_per_tick = 4.88
         self.reset()
 
+    # Viết byte
     def _write_byte(self, reg, val):
         self.i2c.writeto_mem(self.address, reg, bytes([val]))
 
+    # đọc byte
     def _read_byte(self, reg):
         return self.i2c.readfrom_mem(self.address, reg, 1)[0]
-
+    # reset
     def reset(self):
         self._write_byte(0x00, 0x00)
         time.sleep_ms(10)
 
+    # cài đặt xung PWN 
     def set_pwm_freq(self, freq):
         prescale = int(round(self.osc_freq / (4096.0 * freq)) - 1)
         old_mode = self._read_byte(0x00)
@@ -42,7 +45,7 @@ class PCA9685:
         data = struct.pack("<HH", 0, ticks)
         self.i2c.writeto_mem(self.address, 0x06 + 4 * channel, data)
 
-
+# Khởi tạo bus phần cứng 
 class RobotArm:
     def __init__(self):
         self.i2c = I2C(
@@ -74,8 +77,8 @@ class RobotArm:
         time.sleep_ms(500)
 
     def apply_servo_angle(self, servo_index, angle):
-        min_us = config.SERVO_MIN_US[servo_index]
-        max_us = config.SERVO_MAX_US[servo_index]
+        min_us = config.SERVO_MIN_US[servo_index] # Độ rộng xung chặn dưới khai báo trong config
+        max_us = config.SERVO_MAX_US[servo_index] # Độ rộng 
         pulse_us = min_us + (angle / 180.0) * (max_us - min_us)
         self.pca.write_us(config.SERVO_PINS[servo_index], pulse_us)
 
