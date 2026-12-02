@@ -37,6 +37,7 @@ def main():
 
     try:
         while True:
+            # nếu k kết nối đc camere sẽ in cảnh báo, chờ rồi kết nối lại
             if cap is None or not cap.isOpened():
                 blank = np.zeros((config.CAM_H, config.CAM_W, 3), dtype=np.uint8)
                 cv2.putText(
@@ -64,14 +65,14 @@ def main():
                 frame = cv2.resize(frame, (config.CAM_W, config.CAM_H))
 
             roi = frame[config.ROI_Y1:config.ROI_Y2, config.ROI_X1:config.ROI_X2]
-            H, S, V = calculate_roi_hsv(roi)
-            detected = detect_color(H, S, V)
-            forced = force_closest_color(H)
+            H, S, V = calculate_roi_hsv(roi) # tính toán trung bình H S V
+            detected = detect_color(H, S, V) # Nhận diện màu 
+            forced = force_closest_color(H)  # Nhận diện màu gần nhất
 
             current_detected = detected
             current_forced = forced
 
-            frame_count += 1
+            frame_count += 1  # Biến đo tốc độ khung hình 
             now = time.perf_counter()
             if now - fps_timer >= 1.0:
                 fps = frame_count / (now - fps_timer)
@@ -87,6 +88,7 @@ def main():
                 2,
             )
 
+            # Hiển thị trên cửa sổ camera ở màn hình laptop
             com_text = f"{config.SERIAL_PORT}: DA KET NOI" if esp.connected else f"{config.SERIAL_PORT}: DANG KET NOI..."
             com_color = (0, 255, 0) if esp.connected else (0, 0, 255)
             cnt_text = f"DO:{esp.counts[Color.RED]}  X.LA:{esp.counts[Color.GREEN]}  X.DUONG:{esp.counts[Color.BLUE]}"
@@ -103,6 +105,7 @@ def main():
 
             cv2.imshow(config.WIN_NAME, frame)
 
+            # nhấn q "quit"  để đóng chương trình
             if (cv2.waitKey(1) & 0xFF) in (ord("q"), 27):
                 break
 
