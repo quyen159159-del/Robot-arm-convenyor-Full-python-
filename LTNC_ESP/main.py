@@ -147,6 +147,8 @@ while True:
         continue
     last_update_ms = now
 
+    
+# Bước 1
     if sequence_step == 1:
         if arm.move_arm_towards(
             config.POS_PICK,
@@ -156,13 +158,13 @@ while True:
         ):
             send_log("ARM_STATE:GAP_VAT")
             sequence_step = 2
-
+# Bước 2
     elif sequence_step == 2:
         if arm.move_gripper_towards(config.GRIP_CLOSE_ANGLE, config.GRIP_STEP_DEG):
             send_log("ARM_STATE:DI_CHUYEN")
             waypoint_index = 1
             sequence_step = 3
-
+# Bước 3
     elif sequence_step == 3:
         if arm.move_arm_towards(
             active_waypoints[waypoint_index],
@@ -174,7 +176,7 @@ while True:
             if waypoint_index >= len(active_waypoints):
                 send_log("ARM_STATE:THA_VAT")
                 sequence_step = 4
-
+# Bước 4
     elif sequence_step == 4:
         if arm.move_gripper_towards(config.GRIP_OPEN_ANGLE, config.GRIP_STEP_DEG):
             if current_color in counts:
@@ -182,7 +184,7 @@ while True:
             send_log("ARM_STATE:VE_HOME")
             waypoint_index = len(active_waypoints) - 2
             sequence_step = 5
-
+# Bước 5
     elif sequence_step == 5:
         target_pt = active_waypoints[waypoint_index] if waypoint_index > 0 else config.POS_HOME
         if arm.move_arm_towards(
