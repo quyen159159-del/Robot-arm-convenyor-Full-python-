@@ -16,7 +16,7 @@ stdin_poll = uselect.poll()
 stdin_poll.register(sys.stdin, uselect.POLLIN)
 
 # Biến trạng thái hệ thống
-sequence_step = -1
+sequence_step = -1  # chu trình -1 
 waypoint_index = 0
 active_waypoints = config.WAYPOINTS_RED
 current_color = None
@@ -28,10 +28,12 @@ last_scan_request = time.ticks_ms()
 last_update_ms = time.ticks_ms()
 
 
+# gửi bản tin trạng thái từ esp sang pc
 def send_log(msg):
     print(msg)
 
 
+#xả sạch bộ nhớ đệm nhận dữ liệu cũ từ PC
 def clear_serial():
     while stdin_poll.poll(0):
         sys.stdin.read(1)
@@ -43,6 +45,8 @@ def process_command_char(cmd):
         return
 
     c = cmd.upper()
+
+    # các bộ màu tương ứng với nhận diện R G B 
     if c == "R":
         conveyor.stop()
         active_waypoints = config.WAYPOINTS_RED
@@ -73,11 +77,12 @@ def check_serial():
             return
 
 
-# Kiểm tra trạng thái ban đầu khi vừa khởi động
+# Kiểm tra trạng thái ban đầu khi vừa khởi động xem có vật không 
 has_object = sensor.is_object_detected()
 last_raw = has_object
 last_change = time.ticks_ms()
 
+# nếu có vật 
 if has_object:
     conveyor.stop()
     send_log("CONVEYOR:DUNG")
